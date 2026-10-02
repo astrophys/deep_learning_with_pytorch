@@ -190,69 +190,104 @@ print(f'\n\n')
 
 
 
+################
 ########## 5.5.3 Training, validation, and overfitting ##########
+################
+print(f'Section 5.5.3 : Training, validation and overfitting')
 n_samples = t_u.shape[0]
+# select 20% for 'validation'
 n_val = int(0.2 * n_samples)
 
+# Randomly permute indices
 shuffled_indices = torch.randperm(n_samples)
 
 train_indices = shuffled_indices[:-n_val]
 val_indices = shuffled_indices[-n_val:]
 
-train_indices, val_indices  # <1>
+print(f'    train_indices = {train_indices}')
+print(f'    val_indices   = {val_indices}')
 
+### Select samples using permuted indices
+#   --> Training data
+train_t_u = t_u[train_indices]  # unknown
+train_t_c = t_c[train_indices]  # celcius
 
-train_t_u = t_u[train_indices]
-train_t_c = t_c[train_indices]
+#   --> Validation data
+val_t_u = t_u[val_indices]  # unknown
+val_t_c = t_c[val_indices]  # celcius
 
-val_t_u = t_u[val_indices]
-val_t_c = t_c[val_indices]
-
+#   --> pseudo-'normalize'
 train_t_un = 0.1 * train_t_u
-val_t_un = 0.1 * val_t_u
+val_t_un   = 0.1 * val_t_u
 
 def training_loop(n_epochs, optimizer, params, train_t_u, val_t_u,
                   train_t_c, val_t_c):
     for epoch in range(1, n_epochs + 1):
-        train_t_p = model(train_t_u, *params) # <1>
+        ## Training
+        # --> Recall this 'works' b/c values for t_u, t_c were collected at the
+        #     same 'real' temperature
+        train_t_p = model(train_t_u, *params)
         train_loss = loss_fn(train_t_p, train_t_c)
 
-        val_t_p = model(val_t_u, *params) # <1>
+        ## Validation
+        #  --> Unnecessarily builds graph, could turn off w/ torch.no_grad()
+        val_t_p = model(val_t_u, *params)       # Predicted value of
         val_loss = loss_fn(val_t_p, val_t_c)
 
         optimizer.zero_grad()
-        train_loss.backward() # <2>
+        # --> Only do 'backward' step on training data
+        #     b/c we aren't training on the 'validation' set
+        train_loss.backward()
+        # Updates 'params' passed / used by train_loss
         optimizer.step()
 
+        # Note Training & Validation loss generally decrease and end up being
+        # pretty close
         if epoch <= 3 or epoch % 500 == 0:
-            print(f'Epoch {epoch}, Training loss {train_loss.item():.4f},'
-                  f'Validation loss {val_loss.item():.4f}')
+            print(f'    Epoch {epoch}\n'
+                  f'       Train loss = {train_loss.item():.4f}\n'
+                  f'       Valid loss = {val_loss.item():.4f}\n'
+                  f'       params     = {params[0]:.3f}, {params[1]:.3f}\n')
 
     return params
 
 params = torch.tensor([1.0, 0.0], requires_grad=True)
 learning_rate = 1e-2
+# Go back to SGD = Stochastic Gradient Descent
 optimizer = optim.SGD([params], lr=learning_rate)
 
 training_loop(
     n_epochs = 3000,
     optimizer = optimizer,
     params = params,
-    train_t_u = train_t_un, # <1>
-    val_t_u = val_t_un, # <1>
+    # b/c using SGD again, back to using normalized inputs
+    train_t_u = train_t_un,
+    val_t_u = val_t_un,
     train_t_c = train_t_c,
     val_t_c = val_t_c)
 
+################
+########## END : 5.5.3 Training, validation, and overfitting ##########
+################
+
+
+
+################
+########## 5.5.4 - Autograd nits and switching it off
+################
 def training_loop(n_epochs, optimizer, params, train_t_u, val_t_u,
                   train_t_c, val_t_c):
     for epoch in range(1, n_epochs + 1):
         train_t_p = model(train_t_u, *params)
         train_loss = loss_fn(train_t_p, train_t_c)
 
-        with torch.no_grad(): # <1>
+        # Context Manager : Avoid unnecessarily building graph
+        with torch.no_grad():
             val_t_p = model(val_t_u, *params)
             val_loss = loss_fn(val_t_p, val_t_c)
-            assert val_loss.requires_grad == False # <2>
+            # Checks that output requires_grad args are forced to 'False' inside
+            # this block
+            assert val_loss.requires_grad == False
 
         optimizer.zero_grad()
         train_loss.backward()
@@ -263,3 +298,8 @@ def calc_forward(t_u, t_c, is_train):
         t_p = model(t_u, *params)
         loss = loss_fn(t_p, t_c)
     return loss
+
+
+################
+########## END : 5.5.4 - Autograd nits and switching it off
+################
