@@ -1603,7 +1603,34 @@ Chapter 5 : The mechanics of learning
 
 Chapter 6 : Using a nerual network to fit the data 
 =============================================
-1. Artificial neurons 142
+1. Intro
+    a) ![Fig 6.1 - Mental Model of Learning process, as implemented in Ch. 5\label{fig6.1}](figs/fig_6.1.png)
+    #) Will apply NN to temperature problem.
+
+#. 6.1 - Artificial neurons 
+    a) Jargon change : \emph{artificial neural network} -> \emph{neural network}
+    #) 'Neuron'     
+        #. Building block, see Fig 6.2 :
+            * ![Fig 6.2 - An artificial neuron: a linear transformation enclosed in a nonlinear function\label{fig6.2}](figs/fig_6.2.png)
+        #. At core, just linear transformation. Steps 
+            * Multiplying input by a number, i.e. \emph{weight}
+            * Adding a constant, i.e. \emph{bias}
+            * Apply fixed nonlinear function, i.e. \emph{activation function}
+        #. Written as 
+            * Eqn :
+                $$
+                    o = f(w \times x + b)
+                $$
+            * Variabls :
+                +  $x$ = input
+                +  $w$ = weight
+                +  $b$ = bias
+                +  $f$ = activation function
+                +  $o$ = output
+            * All these values can be either 'scalars' or 'vectors'
+
+
+
 Composing a multilayer network 144 Understanding the error
 function 144 All we need is activation 145 More activation
 functions 147 Choosing the best activation function 148
