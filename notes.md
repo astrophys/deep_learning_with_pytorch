@@ -1594,18 +1594,13 @@ Chapter 5 : The mechanics of learning
        desired outputs for the training set.
 
 
-#. TO DO :
-    #) Derive how logic would work for pytorch to do back propagation
-    #) 20260904 - test if params.grad.zero_() sets it to zero for ALL leafs
-    #) 20260925 - how do we get an address / pointer to the back propogation 
-                  graph
-
 
 Chapter 6 : Using a nerual network to fit the data 
 =============================================
 1. Intro
     a) ![Fig 6.1 - Mental Model of Learning process, as implemented in Ch. 5\label{fig6.1}](figs/fig_6.1.png)
     #) Will apply NN to temperature problem.
+
 
 #. 6.1 - Artificial neurons 
     a) Jargon change : \emph{artificial neural network} -> \emph{neural network}
@@ -1628,18 +1623,137 @@ Chapter 6 : Using a nerual network to fit the data
                 +  $f$ = activation function
                 +  $o$ = output
             * All these values can be either 'scalars' or 'vectors'
+    #) ![Fig 6.2 - An artificial neuron: a linear transformation enclosed in a nonlinear function\label{fig6.2}](figs/fig_6.2.png)
+        #. https://pubmed.ncbi.nlm.nih.gov/13602029/
 
 
+#. 6.1.1 - Composing a multilayer network 
+    a) Multilayer neural network
+        #. ![Fig 6.3 - neural network with three layers \label{fig6.3}](figs/fig_6.3.png)
+        #. Eqns
+            ```
+            x_1 = f(w_0 * x + b_0)          # Layer 1
+            x_2 = f(w_1 * x_1 + b_1)        # Layer 2
+            ...
+            y = f(w_n * x_n + b_n)          # Layer N.. final output
+            ```
+        #. w_0 can be a vector, so it holds an ENTIRE layer.
 
-Composing a multilayer network 144 Understanding the error
-function 144 All we need is activation 145 More activation
-functions 147 Choosing the best activation function 148
-What learning means for a neural network 149
+
+#. 6.1.2 - Understanding the error function 
+    a) Important diff between NN and our prev linear model is the 'error function'
+        #. linear model
+            * loss (error?) function was convex w/ clearly defined min.
+        #. NN model 
+            * Do NOT have same property of convex error surface
+            * Not even when using error-squared loss function!
+            * Trying to get all of the parameters, when acting in concert, to
+              produce a useful output
+            * A reason neural networks have non-convex error surfaces is due to the
+              activation function
+        
+
+#. 6.1.3 - All we need is activation 
+    a) Activation plays two roles
+        #. Inner parts of model, has different slopes at different values.
+            * Permits it to approximate arbitrary functions
+        #. At last layer of Network, has role of concentrating the outputs of
+           preceding linear operation into a given range.
+            * e.g. if you want the ranking to be on the scale of 0-10, the
+                   output of matrix multiplications can take value from 0 - float32
+
+    #) Capping the output range
+        #. Could just threshold...all values below a value get set to 0.
+            * See torch.nn.Hardtanh
+
+    #) Compressing the output range
+        #. Examples
+            * Use sigmoid... $\frac{1}{1+ e^{-x}}$
+            * torch.tanh
+            * Properties 
+                + have range of [0,1] or [-1,1]
+                + Have constant slope at $x == 0$.
+                + Sensitive in 'middle' at $x==0$
+        #. ![Fig 6.4 - Dogs, bears and garbage trucks being mapped to how dog-like they are via `tanh` activation function \label{fig6.4}](figs/fig_6.4.png)
+            * Garbage trucks are very much NOT dogs
+            * Bears are in the middle 
+            * Good doggo is very much in the RANGE
+
+
+#. 6.1.4 - More activation functions
+    a) ![Fig 6.5 - A collection of common and not-so-common activation functions \label{fig6.5}](figs/fig_6.5.png)
+        #. RELU is considered one of best performing general activation funcs
+        #. Sigmoid == logistic function
+            * Used early in ML lit, now fallen out of use unless want a prob.
+
+
+#. 6.1.5 - Choosing the best activation function
+    a) Generic 'Rules' (used very loosely)  about activation functions :
+        #. Are nonlinear
+            * Repeated application of $(w \times x + b)$ w/o an activation func
+              results in an similar (affine) linear  form.
+            * Non-linearity allows approximating more complex functions.
+
+        #. Are differentiable
+            * So gradients can be computed through them.
+            * Point discontinuities are fine
+
+        #. Have at least one sensitive range
+            * Non-trivial changes in input results in non-trivial changes in output
+            * Necessary for training
+    
+        #. Many have insensitive (or saturated) range where changes to input
+           results in little or no change in output
+            * E.g. hardtanh could be used to make a piecewise-linear approx of
+                   funcs
+
+        #. Often func has a lower bound  that is approached (or met) as input goes
+           to negative infinity
+
+        #. A similar-but-inverse upper bound for positive infinity
+
+    #) W/o above characteristics, networks become either linear models or difficult
+       to train
+
+    #) Powerful mechanism
+        a) Different units will respond to different ranges for the same inputs
+        b) The errors associated w/ those inputs will primarily affect the neurons
+           operating in the sensitive range, not impacting others outside of it
+        c) b/c derivatives are close to '1' in sensitive range, estimating 
+           params of linear transformation in that range will look like linear fits
+
+#. 6.1.6 - What learning means for a neural network 
+    a) Why NN are attractive
+        #. Saves us from worrying about the exact function that represents the data
+        #. Universal approximator and method to estimate params
+    #) ![Fig 6.6 - Composing multiple linear units and tanh activation functions to produce nonlinear output\label{fig6.6}](figs/fig_6.6.png)
+    #) STOOPED HERE
+       
+
+#. QUESTIONS :
+    a) Why the non-linear function / activation applied to neuron?
+        #. ANSWERED above
+    #) In figure 6.3, where is the 'bias'
+        #. ANSWERED the neuron contains both weights and biases
+    #) Fig 6.5 : Are 'hard' activation functions, described as disconinuous?
+        #. ANSWERED
+
+#. Meeting 
+    a) Think of AI as a 'team mate', not as a tool
+
+
 #. The PyTorch nn module 151
 Using __call__ rather than forward 152 Returning to the linear
 model 153
 #. Finally a neural network 158
 Replacing the linear model 158 Inspecting the parameters 159
+
+
+#. TO DO :
+    #) Derive how logic would work for pytorch to do back propagation
+    #) 20260904 - test if params.grad.zero_() sets it to zero for ALL leafs
+    #) 20260925 - how do we get an address / pointer to the back propogation 
+                  graph
 
 
 Chapter 7 : Telling birds from airplanes : Learning from images
