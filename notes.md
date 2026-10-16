@@ -1721,29 +1721,51 @@ Chapter 6 : Using a nerual network to fit the data
            operating in the sensitive range, not impacting others outside of it
         c) b/c derivatives are close to '1' in sensitive range, estimating 
            params of linear transformation in that range will look like linear fits
+    #) QUESTIONS :
+        #. Why the non-linear function / activation applied to neuron?
+            * ANSWERED above
+        #. In figure 6.3, where is the 'bias'
+            * ANSWERED the neuron contains both weights and biases
+        #. Fig 6.5 : Are 'hard' activation functions, described as disconinuous?
+            * ANSWERED
+    #) Meeting 
+        #. Think of AI as a 'team mate', not as a tool
 
 #. 6.1.6 - What learning means for a neural network 
     a) Why NN are attractive
         #. Saves us from worrying about the exact function that represents the data
         #. Universal approximator and method to estimate params
+        #. Deep neural networks, on the other hand, are families of functions that
+           have the ability to approximate a wide range of input/output
+           relationships without necessarily requiring us to come up with an
+           explanatory model of a phenomenon.
+        #. Problems
+            * In a way, we’re renouncing an explanation in exchange for the
+              possibility of tackling increasingly complicated problems. 
+            * In another way, we sometimes lack the ability, information, or
+              computational resources to build an explicit model of what we’re
+              presented with, so data-driven methods are our only way forward.
     #) ![Fig 6.6 - Composing multiple linear units and tanh activation functions to produce nonlinear output\label{fig6.6}](figs/fig_6.6.png)
-    #) STOOPED HERE
+    #) 
        
+#. 6.2 - The PyTorch nn module 
+    a) First step, replace our linear model w/ a neural network unit
+        #. Stupid thing to do, but pedogically motivated
+    #) torch.nn
+        #. \emph{modules} : building blocks to create NN architecture 
+            * Called \emph{layers} in other frameworks
+        #. Derived from \text{nn.Module} base class
+        #. A module can have one or more \text{Parameter} instances as attributes, 
+        #. A module can have one or more submodules as attributes
+        #. \emph{NOTE} : submodules must be top-level attributes, not buried
+                         inside lists or dicts
+            * See \text{nn.ModuleList} and \text{nn.ModuleDict}
 
-#. QUESTIONS :
-    a) Why the non-linear function / activation applied to neuron?
-        #. ANSWERED above
-    #) In figure 6.3, where is the 'bias'
-        #. ANSWERED the neuron contains both weights and biases
-    #) Fig 6.5 : Are 'hard' activation functions, described as disconinuous?
-        #. ANSWERED
-
-#. Meeting 
-    a) Think of AI as a 'team mate', not as a tool
+#. 6.2.1 - Using __call__ rather than forward 
+    
 
 
-#. The PyTorch nn module 151
-Using __call__ rather than forward 152 Returning to the linear
+
 model 153
 #. Finally a neural network 158
 Replacing the linear model 158 Inspecting the parameters 159
