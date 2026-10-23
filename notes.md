@@ -1762,8 +1762,10 @@ Chapter 6 : Using a nerual network to fit the data
             * See \text{nn.ModuleList} and \text{nn.ModuleDict}
 
 #. 6.2.1 - Using __call__ rather than forward 
-    
-
+    a) See : code/p1ch6/1_neural_networks.py
+    #) ![Fig 6.7 - Three RGB images batched together and fed into a NN. The output is a batch of three vectors of size 4output\label{fig6.7}](figs/fig_6.7.png)
+    #) Optimizing Batches
+        #. 
 
 
 model 153
