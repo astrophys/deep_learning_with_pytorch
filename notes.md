@@ -1763,14 +1763,31 @@ Chapter 6 : Using a nerual network to fit the data
 
 #. 6.2.1 - Using __call__ rather than forward 
     a) See : code/p1ch6/1_neural_networks.py
-    #) ![Fig 6.7 - Three RGB images batched together and fed into a NN. The output is a batch of three vectors of size 4output\label{fig6.7}](figs/fig_6.7.png)
+    #) For nn.Module, there are two functions, .__call__() and .forward()
+        #. __call__() : does some setup / overhead, then calls .forward()
+        #. forward() : will create silent errors
+
+
+#. 6.2.2 - Returning to the linear model
+    a) ![Fig 6.7 - Three RGB images batched together and fed into a NN. The output is a batch of three vectors of size 4output\label{fig6.7}](figs/fig_6.7.png)
     #) Optimizing Batches
-        #. 
+        #. Want to batch b/c it will saturate GPU resources
+        #. Some models use statistical information about the batch as a whole to 
+           achieve better accuracy
+
+    #) He is going through code/p1ch6/1_neural_networks.py in a non-squential fashion
+    #) STOPPED on p157
+
+    #) QUESTION : 
+        1. Why does the bias PRINT differently than weight?  They are both tensors
+           a tensor?  Aren't we computing a gradient for the backward pass?
+        2. In Fig 6.7, I don't understand how it is a batch of three vectors of
+           size 4?  Maybe they mean of dimension 4?  I can belive that, rather I'd
+           think that it would be 128(x) \times 128(y) \times 3(colors) x 3(images)
 
 
-model 153
-#. Finally a neural network 158
-Replacing the linear model 158 Inspecting the parameters 159
+#. 6.3.1 - Replacing the linear model 
+    a) ![Fig 6.8 - Our simplest neural network in two views. Left: Beginner's version, Right: Higher-level version\label{fig6.8}](figs/fig_6.8.png)
 
 
 #. TO DO :

@@ -21,6 +21,7 @@
 import numpy as np
 import torch
 import torch.optim as optim
+from pprint import pprint
 
 torch.set_printoptions(edgeitems=2, linewidth=75)
 # 'Celcius' values
@@ -30,6 +31,7 @@ t_u = [35.7, 55.9, 58.2, 81.9, 56.3, 48.9, 33.9, 21.8, 48.4, 60.4, 68.4]
 
 # Convert to torch tensor, 'unsqueeze' makes it like a column vector
 # --> Q : is that the proper way to think of this?
+# --> A : maybe? It is like adding an 'extra' dimension at axis 1
 t_c = torch.tensor(t_c).unsqueeze(1)
 t_u = torch.tensor(t_u).unsqueeze(1)
 
@@ -61,11 +63,19 @@ t_un_val = 0.1 * t_u_val
 ##########
 
 
-##########
-#### Now try using torch.nn
-##########
+##################################################
+#### Section : 6.2.1 - Now try using torch.nn ####
+##################################################
 import torch.nn as nn
 
+# Three arguments
+#   --> input size
+#   --> output size
+#   --> bias (True by default)
+#
+# If we used both barometric pressure and temperature as input, then
+# this would be :
+#       linear_model = nn.Linear(2, 1)
 linear_model = nn.Linear(1, 1) # One input feature, one output feature
 linear_model(t_un_val)
 
@@ -79,20 +89,40 @@ print(f'    Prediction : linear_model({x}) = {linear_model(x)[0]}\n\n')
 x = torch.ones(10, 1)
 linear_model(x)
 
-linear_model = nn.Linear(1, 1) # <1>
+# Three arguments
+#   --> input size
+#   --> output size
+#   --> bias (True by default)
+#
+# If we used both barometric pressure and temperature as input, then
+# this would be :
+#       linear_model = nn.Linear(2, 1)
+linear_model = nn.Linear(1, 1)
+# p156 - This method call replaces [params]
 optimizer = optim.SGD(
-    linear_model.parameters(), # <2>
+    # In code/p1ch5/3_optimizers.py, we had to create the initial params
+    # Now we can feed it nn.Module.parameters()
+    linear_model.parameters(),
     lr=1e-2)
-linear_model.parameters()
-list(linear_model.parameters())
+print(f'\n\np15? : Using our handwritten loss_fn()')
+print(f'linear_model :')
+print(f'    weight = {linear_model.weight[0]}')
+print(f'    bias   = {linear_model.bias[0]}')
+print(f'    params = ')
+for param in linear_model.parameters():
+    print(f'        {param[0]}')
+#linear_model.parameters()
+#print(list(linear_model.parameters()))
 
+# Only real change is that we aren't explicitly passing `params` to model()
 def training_loop(n_epochs, optimizer, model, loss_fn, t_u_train, t_u_val,
                   t_c_train, t_c_val):
     for epoch in range(1, n_epochs + 1):
-        t_p_train = model(t_u_train) # <1>
+        # Now model is passed in, instead of the individual params
+        t_p_train = model(t_u_train)
         loss_train = loss_fn(t_p_train, t_c_train)
+        t_p_val = model(t_u_val)
 
-        t_p_val = model(t_u_val) # <1>
         loss_val = loss_fn(t_p_val, t_c_val)
 
         optimizer.zero_grad()
@@ -100,11 +130,12 @@ def training_loop(n_epochs, optimizer, model, loss_fn, t_u_train, t_u_val,
         optimizer.step()
 
         if epoch == 1 or epoch % 1000 == 0:
-            print(f"Epoch {epoch}, Training loss {loss_train.item():.4f},"
+            print(f"    Epoch {epoch}, Training loss {loss_train.item():.4f},"
                   f" Validation loss {loss_val.item():.4f}")
 def loss_fn(t_p, t_c):
     squared_diffs = (t_p - t_c)**2
     return squared_diffs.mean()
+
 
 linear_model = nn.Linear(1, 1) # <1>
 optimizer = optim.SGD(linear_model.parameters(), lr=1e-2)
@@ -119,12 +150,16 @@ training_loop(
     t_c_train = t_c_train,
     t_c_val = t_c_val)
 
-print()
-print(linear_model.weight)
-print(linear_model.bias)
+print(f'    FINAL :')
+print(f'        weight = {linear_model.weight[0]}')
+print(f'        bias   = {linear_model.bias[0]}')
+
+##################################################
+#### p157  : Replace our 'custom' loss_fn() w/ a predefined one from nn.MSELoss
+##################################################
+print(f'\n\np157 : Replace loss_fn() w/ nn.MSELoss()')
 linear_model = nn.Linear(1, 1)
 optimizer = optim.SGD(linear_model.parameters(), lr=1e-2)
-
 training_loop(
     n_epochs = 3000,
     optimizer = optimizer,
@@ -135,14 +170,28 @@ training_loop(
     t_c_train = t_c_train,
     t_c_val = t_c_val)
 
-print()
-print(linear_model.weight)
-print(linear_model.bias)
+#print()
+#print(linear_model.weight)
+#print(linear_model.bias)
+print(f'    FINAL :')
+print(f'        weight = {linear_model.weight[0]}')
+print(f'        bias   = {linear_model.bias[0]}')
+print(f'NOTE : that this is almost IDENTICAL to the handwritten loss_fn()')
+
+
+##################################################
+#### Section 6.3.1 : Finally a neural network
+##################################################
+print(f'\n\n Section - 6.3.1 - 6.3.2')
 seq_model = nn.Sequential(
-            nn.Linear(1, 13), # <1>
+            # We chose 13 arbitrarily. We wanted a number
+            # that was a different size from the other
+            # tensor shapes we have floating around.
+            nn.Linear(1, 13),
             nn.Tanh(),
-            nn.Linear(13, 1)) # <2>
-seq_model
+            # This 13 must match the first size, however.
+            nn.Linear(13, 1))
+print(seq_model)
 [param.shape for param in seq_model.parameters()]
 for name, param in seq_model.named_parameters():
     print(name, param.shape)
