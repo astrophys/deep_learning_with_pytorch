@@ -21,7 +21,7 @@
 import numpy as np
 import torch
 import torch.optim as optim
-from pprint import pprint
+from matplotlib import pyplot as plt
 
 torch.set_printoptions(edgeitems=2, linewidth=75)
 # 'Celcius' values
@@ -182,7 +182,13 @@ print(f'NOTE : that this is almost IDENTICAL to the handwritten loss_fn()')
 ##################################################
 #### Section 6.3.1 : Finally a neural network
 ##################################################
-print(f'\n\n Section - 6.3.1 - 6.3.2')
+print(f'\n\nSection - 6.3.1 - 6.3.2')
+# Neural Network :
+#   --> Takes 1 input
+#   --> 13 intermediate neurons
+#   --> Pass through Tanh() activation
+#   --> Combine 13 outputs
+#   --> Generate 1 output
 seq_model = nn.Sequential(
             # We chose 13 arbitrarily. We wanted a number
             # that was a different size from the other
@@ -191,21 +197,44 @@ seq_model = nn.Sequential(
             nn.Tanh(),
             # This 13 must match the first size, however.
             nn.Linear(13, 1))
-print(seq_model)
-[param.shape for param in seq_model.parameters()]
+print(f'    seq_model :')
+print(f'        {seq_model[0]}')
+print(f'        {seq_model[1]}')
+print(f'        {seq_model[2]}')
+#print(seq_model)
+
+# params
+#   --> Tensors passed to optimizer
+#   --> Grad is populated when model.backward() called
+#   --> Values updated during optimizer.step()
+print(f'\n    seq_model.parameters() :')
+for param in seq_model.parameters():
+    print(f'        {param.shape}')
+
+#[param.shape for param in seq_model.parameters()]
+
+### 3 layers, yields 4 params...makes sense
+# --> Looks like 'named_parameters()' only has two 'named' params
+# --> Why is the ordinal numbers go 0,2?
+print(f'\n    seq_model.named_parameters() :')
 for name, param in seq_model.named_parameters():
-    print(name, param.shape)
+    print(f'        {name}, {param.shape}')
+
+
 from collections import OrderedDict
 
+print(f'\n\nseq_model w/ OrderedDict :')
 seq_model = nn.Sequential(OrderedDict([
     ('hidden_linear', nn.Linear(1, 8)),
     ('hidden_activation', nn.Tanh()),
     ('output_linear', nn.Linear(8, 1))
 ]))
 
-seq_model
+print(seq_model)
+print(f'\n    seq_model.named_parameters() (w/ordered dict):')
 for name, param in seq_model.named_parameters():
-    print(name, param.shape)
+    #print(name, param.shape)
+    print(f'        {name}, {param.shape}')
 seq_model.output_linear.bias
 optimizer = optim.SGD(seq_model.parameters(), lr=1e-3) # <1>
 training_loop(
@@ -218,22 +247,25 @@ training_loop(
     t_c_train = t_c_train,
     t_c_val = t_c_val)
 
-print('output', seq_model(t_un_val))
-print('answer', t_c_val)
-print('hidden', seq_model.hidden_linear.weight.grad)
-from matplotlib import pyplot as plt
+print('    output', seq_model(t_un_val))
+print('    answer', t_c_val)
+print('    hidden', seq_model.hidden_linear.weight.grad)
 
 t_range = torch.arange(20., 90.).unsqueeze(1)
 
-fig = plt.figure(dpi=600)
+fig = plt.figure()
 plt.xlabel("Fahrenheit")
 plt.ylabel("Celsius")
 plt.plot(t_u.numpy(), t_c.numpy(), 'o')
 plt.plot(t_range.numpy(), seq_model(0.1 * t_range).detach().numpy(), 'c-')
 plt.plot(t_u.numpy(), seq_model(0.1 * t_u).detach().numpy(), 'kx')
+plt.show()
 # Exercises here!
 
-neuron_count = 20
+
+#### This is
+neuron_count = 1000
+print(f'\n\nseq_model w/ {neuron_count} neurons:')
 
 seq_model = nn.Sequential(OrderedDict([
     ('hidden_linear', nn.Linear(1, neuron_count)),
@@ -253,13 +285,12 @@ training_loop(
     t_c_train = t_c_train,
     t_c_val = t_c_val)
 
-from matplotlib import pyplot as plt
-
 t_range = torch.arange(20., 90.).unsqueeze(1)
 
-fig = plt.figure(dpi=150)
+fig = plt.figure()
 plt.xlabel("Fahrenheit")
 plt.ylabel("Celsius")
 plt.plot(t_u.numpy(), t_c.numpy(), 'o')
 plt.plot(t_range.numpy(), seq_model(0.1 * t_range).detach().numpy(), 'c-')
 plt.plot(t_u.numpy(), seq_model(0.1 * t_u).detach().numpy(), 'kx')
+plt.show()

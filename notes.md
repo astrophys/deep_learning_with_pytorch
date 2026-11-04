@@ -1784,10 +1784,18 @@ Chapter 6 : Using a nerual network to fit the data
         2. In Fig 6.7, I don't understand how it is a batch of three vectors of
            size 4?  Maybe they mean of dimension 4?  I can belive that, rather I'd
            think that it would be 128(x) \times 128(y) \times 3(colors) x 3(images)
+            * I think the
 
 
 #. 6.3.1 - Replacing the linear model 
     a) ![Fig 6.8 - Our simplest neural network in two views. Left: Beginner's version, Right: Higher-level version\label{fig6.8}](figs/fig_6.8.png)
+
+
+#. 6.3.3 - Comparing to the linear model
+    a) ![Fig 6.9 - The plot of our neural network model, with input data (circles) and model output (Xs). The continuous line shows behavior between samples.\label{fig6.9}](figs/fig_6.9.png)
+
+
+
 
 
 #. TO DO :
