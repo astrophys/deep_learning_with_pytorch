@@ -1794,7 +1794,18 @@ Chapter 6 : Using a nerual network to fit the data
 #. 6.3.3 - Comparing to the linear model
     a) ![Fig 6.9 - The plot of our neural network model, with input data (circles) and model output (Xs). The continuous line shows behavior between samples.\label{fig6.9}](figs/fig_6.9.png)
 
-
+#. 6.5 - Exercises
+    a) See : exercises/ch6/ex6_1.py
+    #) Responses :
+        ANSWERS :
+         1a : Increasing number of neurons seems to make the output more linear when
+              the learning rate is 10^{-3}.  When the learning rate is higher, it
+              seems to do an incredibly TERRIBLE job of fitting, but the fit is a
+              line.
+  
+         1b : I was unable to get the model to OBVIOUSLY overfit the data.  I'm a bit
+              confused by that b/c I figured that using 1000 neurons, would be like
+              fitting w/ an N'th order polynomial.
 
 
 
