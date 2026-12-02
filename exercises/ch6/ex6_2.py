@@ -22,6 +22,30 @@ import torch.optim as optim
 from collections import OrderedDict
 from matplotlib import pyplot as plt
 
+# Only real change is that we aren't explicitly passing `params` to model()
+def training_loop(n_epochs, optimizer, model, loss_fn, xtrain, ytrain,
+                  xtest, ytest):
+    for epoch in range(1, n_epochs + 1):
+        # Now model is passed in, instead of the individual params
+        ypred = model(xtrain)
+        # Compare prediction w/ ACTUAL value
+        loss_train = loss_fn(ypred, ytrain)
+
+        ### I'm not sure what this part does...
+        # --> Ahh, this is just to test the convergence if it is getting 'better'
+        # --> This is the VALIDATION
+        ytestpred = model(xtest)
+        loss_val = loss_fn(ytestpred, ytest)
+        if epoch == 1 or epoch % 1000 == 0:
+            print(f"    Epoch {epoch}, Training loss {loss_train.item():.4f},"
+                  f" Validation loss {loss_val.item():.4f}")
+
+        optimizer.zero_grad()
+        loss_train.backward()
+        optimizer.step()
+
+    return loss_val.item()
+
 
 def main():
     """Loads the sacct .
@@ -37,127 +61,78 @@ def main():
     """
     df = pd.read_csv('data/p1ch4/tabular-wine/winequality-white_sans_quotes.csv',
                       sep=';')
-
+    trainratio = 0.8
     torch.set_printoptions(edgeitems=2, linewidth=75)
-    # 'Celcius' values
-    # t_c = [0.5,  14.0, 15.0, 28.0, 11.0,  8.0,  3.0, -4.0,  6.0, 13.0, 21.0]
-    # 'Unknown' values
-    # t_u = [35.7, 55.9, 58.2, 81.9, 56.3, 48.9, 33.9, 21.8, 48.4, 60.4, 68.4]
+    #### Unclear if these are deep copies of df or if these are more like pointers
+    # --> These are actually deep copies...
+    # --> Try test.loc[3, 'fixed_acidity'] = 42 ... then compare w/ df.
+    train = df.sample(frac=trainratio, random_state=42)
+    test = df.drop(train.index)
 
-    # Convert to torch tensor, 'unsqueeze' makes it like a column vector
-    # --> Q : is that the proper way to think of this?
-    # --> A : maybe? It is like adding an 'extra' dimension at axis 1
-    # t_c = torch.tensor(t_c).unsqueeze(1)
-    # t_u = torch.tensor(t_u).unsqueeze(1)
+    ### Let's do a sanity check..scales as O(N^2)
+    # Are test.index in train.index?
+    for idx in test.index:
+        if idx in train.index:
+            raise ValueError(f'ERROR!!! test {idx} found in train.index..this is '
+                              'unexpected')
+        # Ensure it is df.index
+        if idx not in df.index:
+            raise ValueError(f'ERROR!!! test {idx} NOT found in df.index..this is '
+                              'unexpected')
+    # Are train.index in test.index ?
+    for idx in train.index:
+        if idx in test.index:
+            raise ValueError(f'ERROR!!! train {idx} found in test.index..this is '
+                              'unexpected')
+        # Ensure it is df.index
+        if idx not in df.index:
+            raise ValueError(f'ERROR!!! train {idx} NOT found in df.index..this is '
+                              'unexpected')
 
-    ##########
-    ##### Machinery for splitting into training and validation set #####
-    ##########
-    # n_samples = t_u.shape[0]
-    # n_val = int(0.2 * n_samples)
+    nneuron = 10
+    lr = 1e-3
+    xtrain = torch.tensor(train.drop('quality', axis=1).to_numpy(dtype=np.float32))
+    ytrain = torch.tensor(train['quality'].to_numpy(dtype=np.float32)).unsqueeze(1)
 
-    # shuffled_indices = torch.randperm(n_samples)
+    xtest = torch.tensor(test.drop('quality', axis=1).to_numpy(dtype=np.float32))
+    ytest = torch.tensor(test['quality'].to_numpy(dtype=np.float32)).unsqueeze(1)
+    ncols = xtest.shape[1]
 
-    # train_indices = shuffled_indices[:-n_val]
-    # val_indices = shuffled_indices[-n_val:]
+    seq_model = nn.Sequential(OrderedDict([
+        ('hidden_linear', nn.Linear(ncols, nneuron)),
+        ('hidden_activation', nn.Tanh()),
+        ('output_linear', nn.Linear(nneuron, 1))
+    ]))
 
-    # train_indices, val_indices
-    # Training data
-    # t_u_train = t_u[train_indices]
-    # t_c_train = t_c[train_indices]
+    #optimizer = optim.SGD(seq_model.parameters(), lr=1e-3)
+    optimizer = optim.SGD(seq_model.parameters(), lr=lr)
+    loss_val = training_loop(
+        n_epochs = 5000,
+        optimizer = optimizer,
+        model = seq_model,
+        loss_fn = nn.MSELoss(),
+        xtrain = xtrain,
+        ytrain = ytrain,
+        xtest = xtest,
+        ytest = ytest)
 
-    # Validation data
-    # t_u_val = t_u[val_indices]
-    # t_c_val = t_c[val_indices]
+    print(f'{nneuron} : {loss_val:.2f}')
 
-    # p120 - this is a cheap and easy way to have the values stay close to [-1,1]
-    #   --> e.g. think regularize / normalize
-    # t_un_train = 0.1 * t_u_train
-    # t_un_val = 0.1 * t_u_val
-    ##########
-    ##########
+    #### Need to print out plots for each in this loop
+    ##ax = fig.add_subplot(gs[i,j])
+    ###ax.plot(data[0,:], data[1,:], 'o-')
+    ##ax.plot(t_range.numpy(), seq_model(0.1 * t_range).detach().numpy(), 'c-')
+    ##ax.plot(t_u.numpy(), t_c.numpy(), 'kx')
+    ##ax.set_xlabel("Farenheit")
+    ##ax.set_ylabel("Celcius")
+    ##ax.set_ylim(-5, 35)
+    ##ax.set_title(f'neuron = {nneuron}, loss = {loss_val:.1f}')
 
-
-    # Only real change is that we aren't explicitly passing `params` to model()
-    #def training_loop(n_epochs, optimizer, model, loss_fn, t_u_train, t_u_val,
-    #                  t_c_train, t_c_val):
-    #    for epoch in range(1, n_epochs + 1):
-    #        # Now model is passed in, instead of the individual params
-    #        t_p_train = model(t_u_train)
-    #        loss_train = loss_fn(t_p_train, t_c_train)
-    #        t_p_val = model(t_u_val)
-
-    #        loss_val = loss_fn(t_p_val, t_c_val)
-
-    #        optimizer.zero_grad()
-    #        loss_train.backward() # <2>
-    #        optimizer.step()
-
-    #        #if epoch == 1 or epoch % 1000 == 0:
-    #        #    print(f"    Epoch {epoch}, Training loss {loss_train.item():.4f},"
-    #        #          f" Validation loss {loss_val.item():.4f}")
-
-    #    return loss_val.item()
-
-    #####
-    ##n = 1000
-    ##maxneuron = 1000
-    ##neuronL = [1,2,3,4,5,6,7,8,9,10,15,20,25,30,40,50,60,70,80,90,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000]
-    #neuronL = [1,2,3,5,10,20,50,100,200,400,800,1000]
-    #lrL     = [0.01,0.001,10**-4,10**-5,10**-6]
-    #data = np.zeros([2,len(neuronL)])
-
-    #print(f'nneurons : loss')
-    #for lridx in range(len(lrL)):
-    #    i = 0
-    #    j = 0
-    #    lr = lrL[lridx]
-    #    print(f'\n\nLearning Rate = {lr}')
-    #    fig = plt.figure()
-    #    gs = fig.add_gridspec(4,3)
-
-    #    for nidx in range(len(neuronL)):
-    #        nneuron = neuronL[nidx]
-
-    #        seq_model = nn.Sequential(OrderedDict([
-    #            ('hidden_linear', nn.Linear(1, nneuron)),
-    #            ('hidden_activation', nn.Tanh()),
-    #            ('output_linear', nn.Linear(nneuron, 1))
-    #        ]))
-
-    #        #optimizer = optim.SGD(seq_model.parameters(), lr=1e-3)
-    #        optimizer = optim.SGD(seq_model.parameters(), lr=lr)
-
-    #        loss_val = training_loop(
-    #            n_epochs = 5000,
-    #            optimizer = optimizer,
-    #            model = seq_model,
-    #            loss_fn = nn.MSELoss(),
-    #            t_u_train = t_un_train,
-    #            t_u_val = t_un_val,
-    #            t_c_train = t_c_train,
-    #            t_c_val = t_c_val)
-
-    #        t_range = torch.arange(20., 90.).unsqueeze(1)
-    #        print(f'{nneuron} : {loss_val:.2f}')
-    #        #data[0,nidx] = nneuron
-    #        #data[1,nidx] = loss_val
-
-    #        #### Need to print out plots for each in this loop
-    #        ax = fig.add_subplot(gs[i,j])
-    #        #ax.plot(data[0,:], data[1,:], 'o-')
-    #        ax.plot(t_range.numpy(), seq_model(0.1 * t_range).detach().numpy(), 'c-')
-    #        ax.plot(t_u.numpy(), t_c.numpy(), 'kx')
-    #        ax.set_xlabel("Farenheit")
-    #        ax.set_ylabel("Celcius")
-    #        ax.set_ylim(-5, 35)
-    #        ax.set_title(f'neuron = {nneuron}, loss = {loss_val:.1f}')
-
-    #        print(f'{i} {j}')
-    #        i += 1
-    #        if i / 3 > 1.0 :
-    #            i = 0
-    #            j = j + 1
+    ##print(f'{i} {j}')
+    ##i += 1
+    ##if i / 3 > 1.0 :
+    ##    i = 0
+    ##    j = j + 1
 
     #    fig.tight_layout(pad=0.250)
     #    fig.suptitle(f'Learning rate = {lr}')
