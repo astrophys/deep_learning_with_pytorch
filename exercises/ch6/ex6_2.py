@@ -4,6 +4,34 @@
 #   appropriate number of input parameters.
 #       a) How long does it take to train compared to the temperature data we have
 #          been using?
+#           #. ANSWER :
+#               * This code :
+#                   (envisify) mbp24.local: deep_learning_with_pytorch $ time python exercises/ch6/ex6_2.py
+#                   Epoch 1, Training loss 36.0325, Validation loss 35.5908
+#                   Epoch 1000, Training loss 0.7802, Validation loss 0.7988
+#                   Epoch 2000, Training loss 0.7800, Validation loss 0.7991
+#                   Epoch 3000, Training loss 0.7799, Validation loss 0.7993
+#                   Epoch 4000, Training loss 0.7798, Validation loss 0.7992
+#                   Epoch 5000, Training loss 0.7797, Validation loss 0.7991
+#                   10 : 0.80
+#
+#                   real    0m6.554s
+#                   user    0m23.402s
+#                   sys    0m12.997s
+#               * Temperature code (set nneuronL = [10], lrL = [0.001]):
+#                   (envisify) mbp24.local: deep_learning_with_pytorch $ time python exercises/ch6/ex6_1.py
+#                   nneurons : loss
+#
+#
+#                   Learning Rate = 0.001
+#                   10 : 7.09
+#                   0 0
+#
+#                   real    0m4.363s
+#                   user    0m5.019s
+#                   sys    0m2.038s
+#               * Takes about 50% longer...not surpising b/c more inputs for the NN
+#
 #       b) Can you explain what factors contribute to the training times?
 #       c) Can you get the loss to decrease while training on this dataset?
 #       d) How would you go about graphing this dataset?
@@ -99,8 +127,10 @@ def main():
     ncols = xtest.shape[1]
 
     seq_model = nn.Sequential(OrderedDict([
+        # ncols x nneuron b/c ncols of input data..
         ('hidden_linear', nn.Linear(ncols, nneuron)),
         ('hidden_activation', nn.Tanh()),
+        # '1' b/c only predicting one quantity.. quality
         ('output_linear', nn.Linear(nneuron, 1))
     ]))
 
